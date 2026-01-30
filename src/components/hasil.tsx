@@ -53,7 +53,7 @@ export default function History() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center p-4">
-      <h1 className="text-xl font-bold mb-4 mt-4">📜 Riwayat Prediksi</h1>
+      <h1 className="text-xl font-bold mb-4 mt-4"> Hasil Prediksi</h1>
 
       <Table 
         aria-label="Prediction history" 

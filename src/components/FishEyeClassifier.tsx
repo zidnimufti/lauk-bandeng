@@ -139,8 +139,8 @@ export default function FishFreshnessClassifier() {
       <Card className="max-w-md w-full p-6 shadow-xl bg-gray-300 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 transition-colors">
         
         <CardHeader className="flex flex-col items-center gap-2 pb-6">
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">🐟 Cek Kesegaran Ikan</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Model: MobileNetV3 (Optimized)</p>
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Cek Kesegaran Ikan</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Model yang digunakan: MobileNetV3</p>
         </CardHeader>
 
         <CardBody className="space-y-6">
