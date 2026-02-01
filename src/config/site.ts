@@ -5,30 +5,30 @@ export const siteConfig = {
   description: "Make beautiful websites regardless of your design experience.",
   navItems: [
     {
-      label: "Home",
-      href: "/",
-    },
-    {
       label: "Prediksi Ikan",
       href: "/prediksi-ikan",
     },
     {
       label: "Hasil Prediksi",
       href: "/hasil-prediksi",
+    },
+    {
+      label: "Tentang",
+      href: "/about",
     },
   ],
   navMenuItems: [
     {
-      label: "Home",
-      href: "/",
-    },
-    {
       label: "Prediksi Ikan",
       href: "/prediksi-ikan",
     },
     {
       label: "Hasil Prediksi",
       href: "/hasil-prediksi",
+    },
+    {
+      label: "Tentang",
+      href: "/about",
     },
   ],
   links: {
