@@ -20,13 +20,22 @@ export default function IndexPage() {
             </p>
 
             <div className="flex flex-col items-start space-y-3 sm:space-x-4 sm:space-y-0 sm:items-center sm:flex-row">
-              <a
-                href="/prediksi-ikan"
-                rel="noopener"
-                className="px-8 py-4 text-lg font-medium text-center text-white bg-indigo-600 rounded-md ">
-                Mulai Coba Gratis
-              </a>
-            </div>
+                <a
+                  href="/penggunaan"
+                  rel="noopener"
+                  className="px-8 py-4 text-lg font-medium text-center text-white bg-blue-600 rounded-md "
+                >
+                  Cara penggunaan
+                </a>
+                
+                <a
+                  href="/prediksi-ikan"
+                  rel="noopener"
+                  className="px-8 py-4 text-lg font-medium text-center text-white bg-green-600 rounded-md "
+                >
+                  Mulai Coba Gratis
+                </a>
+              </div> 
           </div>
         </div>
         <div className="flex items-center justify-center w-full lg:w-1/2">

@@ -13,7 +13,6 @@ import {
   ModalHeader,
   ModalFooter,
   Button,
-  Chip,
 } from "@heroui/react";
 import { supabase } from "../config/supabase";
 
@@ -22,7 +21,6 @@ interface PredictionHistory {
   created_at: string;
   location: string;
   prediction: string;
-  confidence: number;
   image_url: string;
 }
 
@@ -57,15 +55,13 @@ export default function History() {
 
       <Table 
         aria-label="Prediction history" 
-        className="w-full max-w-5xl text-center" // Tambah text-center global
+        className="w-full max-w-5xl text-center" 
         isStriped
       >
         <TableHeader>
-          {/* ✅ PERBAIKAN: Tambahkan align="center" pada setiap header */}
           <TableColumn align="center" className="w-24 text-xs sm:text-sm">Tgl</TableColumn>
           <TableColumn align="center" className="hidden sm:table-cell">Lokasi</TableColumn>
           <TableColumn align="center" className="text-xs sm:text-sm">Hasil</TableColumn>
-          <TableColumn align="center" className="text-xs sm:text-sm">Akurasi</TableColumn>
           <TableColumn align="center" className="text-xs sm:text-sm">Foto</TableColumn>
         </TableHeader>
         
@@ -73,7 +69,7 @@ export default function History() {
           {data.map((item) => (
             <TableRow key={item.id} className="border-b border-gray-100 dark:border-gray-800">
               
-              {/* Kolom Tanggal: Center */}
+              {/* Kolom Tanggal */}
               <TableCell>
                 <div className="flex flex-col items-center justify-center text-[10px] sm:text-sm whitespace-normal leading-tight">
                     {new Date(item.created_at).toLocaleDateString("id-ID", {
@@ -85,12 +81,12 @@ export default function History() {
                 </div>
               </TableCell>
 
-              {/* Kolom Lokasi: Center */}
+              {/* Kolom Lokasi */}
               <TableCell className="hidden sm:table-cell text-center">
                 {item.location}
               </TableCell>
 
-              {/* Kolom Hasil: Center */}
+              {/* Kolom Hasil */}
               <TableCell>
                 <div className="flex justify-center">
                     <span className={`text-[10px] sm:text-sm font-bold ${item.prediction === 'Segar' ? "text-green-600" : "text-red-600"}`}>
@@ -99,24 +95,7 @@ export default function History() {
                 </div>
               </TableCell>
 
-              {/* Kolom Akurasi: Center */}
-              <TableCell>
-                {/* Gunakan items-center agar konten flex berada di tengah */}
-                <div className="flex flex-col items-center justify-center">
-                    {/* Tampilan HP */}
-                    <span className="block sm:hidden text-[10px] font-medium">
-                        {(item.confidence * 100).toFixed(0)}%
-                    </span>
-                    {/* Tampilan Desktop */}
-                    <div className="hidden sm:block">
-                        <Chip size="sm" variant="flat" color={item.confidence > 0.7 ? "success" : "warning"}>
-                            {(item.confidence * 100).toFixed(1)}%
-                        </Chip>
-                    </div>
-                </div>
-              </TableCell>
-
-              {/* Kolom Gambar: Center */}
+              {/* Kolom Gambar */}
               <TableCell>
                 <div className="flex justify-center items-center">
                     <img

@@ -12,12 +12,9 @@ import { supabase } from "@/config/supabase";
 // Tipe data untuk hasil prediksi
 interface Prediction {
   label: string;
-  score: number;
 }
 
 const INPUT_SIZE = 224;
-// Ambang batas kesegaran (55%).
-const THRESHOLD = 0.55; 
 
 export default function FishFreshnessClassifier() {
   const [model, setModel] = useState<tf.GraphModel | null>(null);
@@ -45,7 +42,7 @@ export default function FishFreshnessClassifier() {
   }, []);
 
   // 2. Handle Prediksi
-  const handlePredict = async () => {
+const handlePredict = async () => {
     if (!model || !imageURL || !location.trim() || !imageRef.current) {
       alert("Mohon upload gambar dan isi lokasi terlebih dahulu!");
       return;
@@ -58,29 +55,34 @@ export default function FishFreshnessClassifier() {
       const tensor = tf.tidy(() => {
         let t = tf.browser.fromPixels(imgElement);
         t = tf.image.resizeBilinear(t, [INPUT_SIZE, INPUT_SIZE]); 
-        // Preprocessing normalisasi (Uncomment jika akurasi rendah)
-        // t = t.toFloat().div(tf.scalar(127.5)).sub(tf.scalar(1));
+        
+        // PERBAIKAN: MobileNetV3 butuh nilai piksel mentah [0-255]. 
+        // Jangan gunakan div() atau sub(). Cukup jadikan Float saja.
         return t.toFloat().expandDims(0);
       });
 
       const prediction = model.predict(tensor) as tf.Tensor;
       const data = await prediction.data();
-      const scoreRaw = data[0]; 
+      
+      const probBusuk = data[0]; 
+      const probSegar = data[1]; 
+      
+      // TAMBAHAN: Cek nilai asli di Console Browser untuk memastikan model tidak 'buta'
+      console.log(`Probabilitas Busuk: ${(probBusuk * 100).toFixed(2)}%`);
+      console.log(`Probabilitas Segar: ${(probSegar * 100).toFixed(2)}%`);
       
       let label = "";
-      let confidence = 0;
 
-      if (scoreRaw > THRESHOLD) {
+      if (probSegar > probBusuk) {
         label = "Segar";
-        confidence = scoreRaw;
       } else {
         label = "Busuk";
-        confidence = 1 - scoreRaw;
       }
 
-      const finalResult = { label, score: confidence };
+      const finalResult = { label };
       setResult(finalResult);
       tf.dispose([tensor, prediction]);
+      
       await uploadToSupabase(finalResult);
 
     } catch (err) {
@@ -108,11 +110,11 @@ export default function FishFreshnessClassifier() {
         .from("predictions")
         .getPublicUrl(fileName);
 
+      // confidence dihapus dari payload insert database
       await supabase.from("prediction_history").insert([
         {
           location: location.trim(),
           prediction: predictionData.label,
-          confidence: predictionData.score,
           image_url: publicUrl,
         },
       ]);
@@ -130,12 +132,7 @@ export default function FishFreshnessClassifier() {
   };
 
   return (
-    // 1. BACKGROUND HALAMAN: 
-    // Light Mode: 'bg-white' (Putih Bersih sesuai permintaan)
-    // Dark Mode: 'dark:bg-black' (Hitam Pekat)
-    <div className="min-h-screen flex justify-center items-start bg-white dark:bg-black p-1 transition-colors">      {/* 2. CARD UTAMA: */}
-      {/* Light Mode: 'bg-gray-100' (Abu-abu muda, agar TIDAK menyatu dengan background putih) */}
-      {/* Dark Mode: 'dark:bg-zinc-900' (Abu-abu gelap) */}
+    <div className="min-h-screen flex justify-center items-start bg-white dark:bg-black p-1 transition-colors">
       <Card className="max-w-md w-full p-6 shadow-xl bg-gray-300 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 transition-colors">
         
         <CardHeader className="flex flex-col items-center gap-2 pb-6">
@@ -144,10 +141,7 @@ export default function FishFreshnessClassifier() {
         </CardHeader>
 
         <CardBody className="space-y-6">
-          {/* 3. AREA UPLOAD GAMBAR */}
           <div 
-            // Light Mode: 'bg-white' (Putih, agar kontras di atas Card Abu-abu)
-            // Border: 'border-gray-300' (Abu sedang)
             className="border-2 border-dashed border-gray-800 dark:border-gray-800 rounded-xl h-64 flex items-center justify-center bg-white dark:bg-zinc-800 overflow-hidden cursor-pointer hover:border-blue-600 transition relative"
             onClick={() => fileInputRef.current?.click()}
           >
@@ -161,6 +155,7 @@ export default function FishFreshnessClassifier() {
             ) : (
               <div className="text-center text-gray-500 dark:text-gray-400 p-4 font-medium">
                 <p>Klik area ini untuk mengambil / upload foto ikan</p>
+                <p className="text-xs mt-2 opacity-80">(Pastikan foto fokus memperlihatkan detail tekstur area sisik, bukan pada area mata)</p>
               </div>
             )}
             
@@ -176,13 +171,12 @@ export default function FishFreshnessClassifier() {
           {/* Input Lokasi */}
           <Input
             label="Lokasi Pasar / TPI"
-            placeholder="Contoh: Pasar Pabean"
+            placeholder="Contoh: Pasar Kranggot, Cilegon"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             isRequired
             className="w-full"
             classNames={{
-                // Input di light mode jadi putih biar rapi
                 inputWrapper: "bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700",
                 label: "text-gray-600 dark:text-gray-300",
                 input: "text-gray-800 dark:text-white",
@@ -200,7 +194,7 @@ export default function FishFreshnessClassifier() {
             {loading ? "Menganalisis..." : "Cek Sekarang"}
           </Button>
 
-          {/* Tampilan Hasil */}
+          {/* Tampilan Hasil Tanpa Akurasi */}
           {result && (
             <div className={`p-5 rounded-xl border-l-4 shadow-sm transition-colors ${
                 result.label === 'Segar' 
@@ -209,12 +203,9 @@ export default function FishFreshnessClassifier() {
             }`}>
               <div className="text-center">
                 <p className="text-xs font-semibold uppercase tracking-wider mb-1 opacity-80">Hasil Analisis</p>
-                <h2 className="text-4xl font-black mb-2">
+                <h2 className="text-4xl font-black">
                   {result.label}
                 </h2>
-                <div className="inline-block px-3 py-1 rounded-full bg-white dark:bg-black bg-opacity-60 text-sm font-medium">
-                  Tingkat Keyakinan: {(result.score * 100).toFixed(1)}%
-                </div>
               </div>
             </div>
           )}

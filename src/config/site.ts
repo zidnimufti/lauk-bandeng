@@ -4,6 +4,10 @@ export const siteConfig = {
   name: "Vite + HeroUI",
   description: "Make beautiful websites regardless of your design experience.",
   navItems: [
+     {
+      label: "Cara Penggunaan",
+      href: "/penggunaan",
+    },
     {
       label: "Prediksi Ikan",
       href: "/prediksi-ikan",
@@ -18,6 +22,10 @@ export const siteConfig = {
     },
   ],
   navMenuItems: [
+    {
+      label: "Cara Penggunaan",
+      href: "/penggunaan",
+    },
     {
       label: "Prediksi Ikan",
       href: "/prediksi-ikan",
