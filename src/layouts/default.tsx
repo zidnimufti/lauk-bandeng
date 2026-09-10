@@ -17,12 +17,8 @@ export default function DefaultLayout({
         <Link
           isExternal
           className="flex items-center gap-1 text-current"
-<<<<<<< HEAD
           href="https://www.linkedin.com/in/widla-muhammad-zidni-mufti-b41677284/"
-=======
-          href="https://www.instagram.com/zidni_mufti/"
->>>>>>> origin/main
-          title="My Instagram"
+          title="My LinkedIn"
         >
           <span className="text-default-600">Dibuat oleh</span>
           <p className="text-primary">Manusia Hina</p>

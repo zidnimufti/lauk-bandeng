@@ -33,7 +33,7 @@ export default function Penggunaan() {
                 <span className="font-bold block mt-2 text-indigo-600 dark:text-indigo-400">
                   Penting: Fokuskan kamera pada bagian sisik ikan!
                 </span> 
-                Sistem kami mendeteksi tingkat kesegaran berdasarkan tekstur dan kondisi sisik, bukan dari mata ikan.
+                Sistem hanya mendeteksi tingkat kesegaran berdasarkan tekstur dan kondisi sisik, bukan dari mata ikan.
               </p>
             </CardBody>
           </Card>
